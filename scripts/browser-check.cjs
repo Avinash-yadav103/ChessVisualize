@@ -1,0 +1,10 @@
+const {chromium}=require('playwright');
+const assert=require('assert/strict');
+(async()=>{const browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});
+const page=await browser.newPage({viewport:{width:1440,height:1100}});let errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('http://localhost:5173/');await page.waitForSelector('[role=gridcell]');assert.equal(await page.locator('[role=gridcell]').count(),64);await page.screenshot({path:'.local/desktop.png',fullPage:true});
+await page.getByLabel('Move in standard algebraic notation').fill('Re1');await page.locator('.move-input').evaluate(form=>form.requestSubmit());await page.waitForTimeout(200);assert.match(await page.locator('.move-counter').innerText(),/13/);await page.getByLabel('Previous move',{exact:true}).click();assert.match(await page.locator('.move-counter').innerText(),/12/);
+await page.getByRole('button',{name:'Inspect square',exact:true}).click();await page.locator('[role=gridcell]').filter({hasText:'♙'}).first().click();await page.waitForSelector('.inspector-panel');assert.match(await page.locator('.inspector-panel').innerText(),/White pawn/);
+await page.getByRole('button',{name:'Analysis',exact:true}).click();await page.getByRole('button',{name:'Start analysis',exact:true}).click();await page.waitForSelector('.candidate',{timeout:30000});assert.equal(await page.locator('.candidate').count(),3);assert.notEqual(await page.locator('.evaluation-number').innerText(),'—');
+await page.screenshot({path:'.local/desktop-engine.png',fullPage:true});
+await page.getByRole('switch',{name:'Toggle engine analysis'}).click();await page.setViewportSize({width:390,height:844});await page.screenshot({path:'.local/mobile.png',fullPage:true});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+await browser.close();assert.deepEqual(errors,[]);console.log('Desktop/mobile rendering, SAN, undo, inspection, and real worker analysis passed.');})().catch(e=>{console.error(e.message);process.exitCode=1});
