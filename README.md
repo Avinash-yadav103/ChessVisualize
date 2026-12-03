@@ -11,7 +11,9 @@ npm install
 npm run dev
 ```
 
-Open the URL printed by Vite, normally http://localhost:5173.
+Open the URL printed by Vite, normally http://localhost:5173. Development and preview use localhost by default. Add `-- --host` when you want to test from another device on your network.
+
+This is a standard standalone Vite project: no hosted-workspace integration, accounts, permission roles, or API credentials are needed. Choose Follow device, Light ivory, or Dark forest in Preferences. The header theme button and Shift+D switch appearances, and preferences are saved on this browser.
 
 ```sh
 npm test
@@ -19,7 +21,7 @@ npm run build
 npm run preview
 ```
 
-Deploy the complete `dist/` directory on a static host. Serve `.js` as JavaScript. The engine is a same-origin classic Web Worker at `/engine/stockfish.js`; include `public/engine` in every build. No cross-origin isolation or SharedArrayBuffer headers are necessary. Root hosting is assumed; subpath hosting requires updating asset and worker URLs. Google Fonts are optional; system fonts work if unavailable.
+Deploy the complete `dist/` directory on a static host. Serve `.js` as JavaScript. The engine is a same-origin classic Web Worker at `/engine/stockfish.js`; include `public/engine` in every build. No cross-origin isolation or SharedArrayBuffer headers are necessary. Root hosting is assumed; subpath hosting requires updating asset and worker URLs. The interface uses system fonts and makes no external font requests.
 
 ## Working features
 
@@ -31,7 +33,7 @@ Deploy the complete `dist/` directory on a static host. Serve `.js` as JavaScrip
 - FEN/PGN imports, PGN download, validated position editor, invalid diagram display with play and engine disabled, named local positions, notes, preferences, saved games, position URLs and PNG board export with legend.
 - Local two-player, engine play, optional 3/5/10 minute clocks with two-second increment, resignation, free analysis, undo/redo, keyboard history navigation.
 - Sequential game review with cancellation, local FEN/depth cache, clickable evaluation graph, and transparent evaluation-loss labels. No invented accuracy percentage.
-- Seven validated board-vision exercises, hints, explanations and persistent progress. Light/dark themes, three board palettes, two Unicode piece font styles, numeric accessibility markers, motion and sound preferences.
+- Seven validated board-vision exercises, hints, explanations and persistent progress. Device-aware light ivory and dark forest themes, three board palettes, two Unicode piece font styles, numeric accessibility markers, motion and sound preferences.
 
 ## Attack semantics
 

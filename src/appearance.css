@@ -1,0 +1,105 @@
+/* Shared surface and interaction tokens keep both appearances consistent. */
+:root {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  --bg: #121916;
+  --sidebar: #17201b;
+  --panel: #1c2720;
+  --panel2: #243128;
+  --input: #17201b;
+  --border: #35463a;
+  --text: #eef2eb;
+  --muted: #adbbaf;
+  --accent: #bcdb9a;
+  --accent-bg: #30432b;
+  --on-accent: #1c3016;
+  --hover: #2c3b30;
+  --danger: #ffb5aa;
+  --danger-bg: #422925;
+  --shadow: 0 4px 20px #00000012;
+  background: var(--bg);
+  color: var(--text);
+}
+
+:root[data-theme=light] {
+  --bg: #f5f4ef;
+  --sidebar: #faf9f5;
+  --panel: #ffffff;
+  --panel2: #eeeee6;
+  --input: #f5f5ef;
+  --border: #d6dcd0;
+  --text: #24352a;
+  --muted: #59695c;
+  --accent: #3d6b35;
+  --accent-bg: #e5efdc;
+  --on-accent: #ffffff;
+  --hover: #edf1e7;
+  --danger: #9b352b;
+  --danger-bg: #fff0ed;
+  --shadow: 0 4px 20px #34483208;
+  color-scheme: light;
+}
+
+h1,h2,h3,.brand {font-family: 'Segoe UI', system-ui, sans-serif}
+body {background: var(--bg); color: var(--text)}
+::selection {background: var(--accent-bg); color: var(--text)}
+button {transition: background-color .16s, border-color .16s, color .16s}
+button:hover {filter: none}
+button:disabled:hover {background: inherit}
+.outline-btn:hover,.icon-btn:hover,.sidebar-setting:hover,nav button:hover,
+.candidate:hover,.history-row button:hover,.pressure-group button:hover {background: var(--hover); color: var(--text)}
+.primary-btn {background: var(--accent); color: var(--on-accent); border-color: var(--accent); border-radius: 8px}
+.primary-btn:hover {box-shadow: 0 0 0 3px var(--accent-bg)}
+input::placeholder,textarea::placeholder,.notes-card textarea::placeholder {color: var(--muted); opacity: 1}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible {outline: 3px solid var(--accent); outline-offset: 3px}
+.topbar {background: var(--sidebar)}
+.top-actions {gap: 12px}
+.theme-toggle {display: inline-flex}
+.nav-group-label,.app-footer {color: var(--muted)}
+nav button.active {color: var(--accent); box-shadow: inset 3px 0 var(--accent)}
+.tip-card {background: var(--accent-bg); border-color: var(--border); border-radius: 12px}
+.workspace-note {display: flex; align-items: center; gap: 10px; padding: 20px 8px; margin-top: 14px; border-top: 1px solid var(--border); color: var(--muted); font-size: 12px}
+.workspace-note small {display: block; margin-top: 5px; font-size: 10px; line-height: 1.5}
+.workspace-note svg {color: var(--accent)}
+.new-tag,.version-tag,.best-tag {background: var(--accent-bg); color: var(--accent)}
+.heatmap-card,.analysis-card,.history-card,.position-card,.notes-card,.review-card,.saved-card {border-radius: 12px; box-shadow: var(--shadow)}
+.chessboard {border-radius: 7px; box-shadow: 0 8px 28px #00000020; outline: 1px solid #00000015}
+.navigation-bar {border-radius: 9px; padding-block: 7px}
+.navigation-bar .icon-btn {width: 34px; height: 34px}
+.segmented button.selected {background: var(--accent-bg); color: var(--accent)}
+.engine-icon,.move-insight,.candidate.best-candidate,.callout {background: var(--accent-bg); border-color: var(--border)}
+.evaluation-description,.move-insight p {color: var(--text)}
+.callout {color: var(--text)!important}
+.heatmap-modes button.active {box-shadow: 0 0 0 1px var(--border)}
+.mini-eval {background: var(--panel2)}
+.mini-eval span {background: var(--accent)}
+.switch {background: var(--border)}
+.switch span {background: var(--muted)}
+.switch.on {background: var(--accent)}
+.switch.on span {background: var(--on-accent)}
+.mini-checkbox {border-color: var(--muted)}
+.on .mini-checkbox {color: var(--on-accent)}
+.modal {border-color: var(--border); border-radius: 18px}
+.error {background: var(--danger-bg); color: var(--danger)}
+.tutorial-art {background: var(--accent-bg)}
+.tutorial-art b {background: var(--accent); color: var(--on-accent)}
+.toast {background: var(--panel); color: var(--text); border-color: var(--accent); box-shadow: var(--shadow)}
+.toast svg {color: var(--accent)}
+.settings-content>label {min-height: 50px}
+.history-row:nth-child(odd) {background: var(--input)}
+.heatmap-options {flex-wrap: wrap}
+.opacity-control {flex: 1 1 auto}
+.mode-footer {font-size: 11px; line-height: 1.6}
+.lower-grid>* {min-width: 0}
+.notes-card textarea {min-height: 90px}
+@media(max-width:980px) {.workspace-note {display: none}}
+@media(max-width:520px) {
+  .top-actions {gap: 5px}
+  .top-actions>.icon-btn {width: 34px; height: 34px}
+  .mobile-nav {overflow-x: auto; padding-inline: 10px}
+  .mobile-nav button {font-size: 11px; padding-inline: 7px; min-height: 36px}
+  .heatmap-card,.analysis-card,.history-card,.position-card,.notes-card {border-radius: 10px}
+  .heatmap-modes {flex-wrap: wrap}
+  .heatmap-modes button {min-height: 34px}
+  .settings-content>label {flex-wrap: wrap}
+}
+@media(prefers-reduced-motion:reduce) {button {transition:none}}
