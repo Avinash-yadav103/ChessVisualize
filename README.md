@@ -4,7 +4,7 @@ A responsive, local-first React and TypeScript chess workspace. All project file
 
 ## Run
 
-Requires Node.js 22 or later.
+Requires Node.js 22.
 
 ```sh
 npm install
@@ -23,6 +23,12 @@ npm run preview
 
 Deploy the complete `dist/` directory on a static host. Serve `.js` as JavaScript. The engine is a same-origin classic Web Worker at `/engine/stockfish.js`; include `public/engine` in every build. No cross-origin isolation or SharedArrayBuffer headers are necessary. Root hosting is assumed; subpath hosting requires updating asset and worker URLs. The interface uses system fonts and makes no external font requests.
 
+## Vercel deployment
+
+`vercel.json` configures Vite, `npm ci`, and the `dist` output directory. The complete `public/engine` directory is included automatically. No environment variables are required.
+
+After signing in to Vercel, run `vercel deploy --prod` from this directory. The project is connected to `Avinash-yadav103/ChessVisualize`; pushes to `main` trigger production builds. Commit the Vercel configuration and lockfile changes to retain the same setup in Git builds. Local credentials, build output, and screenshots are excluded from uploads.
+
 ## Working features
 
 - Legal click and desktop drag moves, SAN entry, castling, en passant, promotion choice, check and game-ending status. chess.js handles legality and repetition history.
@@ -30,10 +36,20 @@ Deploy the complete `dist/` directory on a static host. Serve `.js` as JavaScrip
 - Dedicated square inspection, native hover tooltips, attacker arrows, legal captures and absolute-pin identification. Selected pieces show geometric influence separately from legal destinations.
 - Pressure dashboard: contested/control squares, attacked and undefended pieces, material, center control, king-neighborhood pressure, open/semi-open files, and explicitly qualified outpost candidates.
 - Real Stockfish 10, three candidate PVs, depth and node counts, White-perspective evaluation and mate scores, start/stop, best-move arrow, clickable variations and return to the main game.
-- FEN/PGN imports, PGN download, validated position editor, invalid diagram display with play and engine disabled, named local positions, notes, preferences, saved games, position URLs and PNG board export with legend.
+- FEN/PGN imports, PGN download, mouse/touch drag-and-drop custom position editor, invalid diagram display with play and engine disabled, named local positions, notes, preferences, saved games, position URLs and PNG board export with legend.
 - Local two-player, engine play, optional 3/5/10 minute clocks with two-second increment, resignation, free analysis, undo/redo, keyboard history navigation.
 - Sequential game review with cancellation, local FEN/depth cache, clickable evaluation graph, and transparent evaluation-loss labels. No invented accuracy percentage.
 - Seven validated board-vision exercises, hints, explanations and persistent progress. Device-aware light ivory and dark forest themes, three board palettes, two Unicode piece font styles, numeric accessibility markers, motion and sound preferences.
+
+## Custom boards
+
+Choose **Custom board** near the page heading, or **Edit position** below the board. Drag any white or black piece from its palette onto a square; palette pieces can be reused. Drag pieces between squares to move or replace them, or drop them in the removal area. Selecting a piece and tapping a destination also works with a keyboard or touch.
+
+Clear the board to build from scratch, restore the starting position, flip the board, and choose whose turn it is. Castling checkboxes are enabled only when the required king and rook are present; editing removes incompatible castling rights and clears the en passant target. The advanced section lets you set an en passant target explicitly.
+
+**Analyze position** loads a valid setup into free analysis and starts Stockfish. **Use position** loads it without starting the engine. Invalid setups show an explanation and can still be opened with **Use as diagram**, then reopened for editing. Analysis requires one king per side and a position accepted by the existing chess validator.
+
+Run `node scripts/browser-editor.cjs` with Playwright installed for editor interaction checks. It defaults to localhost:5174; set `BASE_URL` to test another server and `CHROME_PATH` to choose a Chrome executable.
 
 ## Attack semantics
 

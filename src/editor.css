@@ -1,0 +1,71 @@
+.modal.editor-modal {width: 900px}
+.custom-editor .editor-intro {margin: 0 0 18px; max-width: 660px; line-height: 1.65}
+.custom-editor-layout {display: grid; grid-template-columns: minmax(0,1fr) 235px; gap: 24px; align-items: start}
+.editor-board-toolbar {display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; color: var(--muted); font-size: 12px}
+.setup-board {display: grid; grid-template-columns: repeat(8,minmax(0,1fr)); grid-template-rows: repeat(8,minmax(0,1fr)); aspect-ratio: 1; border-radius: 9px; overflow: hidden; container-type: inline-size; --light: #e5d9c2; --dark: #957857; box-shadow: var(--shadow)}
+.setup-board.forest {--light: #dce2cf; --dark: #75916c}
+.setup-board.slate {--light: #d7e0e2; --dark: #758995}
+.setup-square {aspect-ratio: 1; position: relative; display: flex; align-items: center; justify-content: center; padding: 0; touch-action: none; user-select: none; min-width: 0; min-height: 0; overflow: hidden}
+.setup-square.light {background: var(--light)}
+.setup-square.dark {background: var(--dark)}
+.setup-square .piece {font-size: clamp(20px,10.5cqw,62px); pointer-events: none}
+.setup-square .rank,.setup-square .file {pointer-events: none}
+.setup-square:has(.piece),.setup-palette-piece {cursor: grab}
+.setup-square:active:has(.piece),.setup-palette-piece:active {cursor: grabbing}
+.setup-square.setup-selected {box-shadow: inset 0 0 0 3px #ebc85d}
+.setup-square.setup-target {box-shadow: inset 0 0 0 4px #3b783f}
+.setup-dragging {opacity: .3}
+.setup-tools {display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap}
+.setup-active {outline: 2px solid var(--accent); outline-offset: -2px; background: var(--accent-bg)}
+.setup-sidebar {padding-top: 8px}
+.setup-piece-set {margin-bottom: 18px}
+.setup-piece-set h3 {font-size: 13px; color: var(--muted); margin-bottom: 10px}
+.setup-piece-set>div {display: grid; grid-template-columns: repeat(3,1fr); gap: 6px}
+.setup-palette-piece {display: flex; align-items: center; flex-direction: column; gap: 5px; padding: 9px 3px; background: #dce2d2; border: 1px solid var(--border); border-radius: 8px; touch-action: none; user-select: none; min-width: 0}
+.setup-palette-piece .piece {font-size: 38px; pointer-events: none}
+.setup-palette-piece small {font-size: 10px; color: #354332; text-transform: capitalize; pointer-events: none}
+.setup-palette-piece.setup-active {background: #c4d8af; outline-color: #50743e}
+.setup-trash {width: 100%; display: flex; align-items: center; gap: 10px; padding: 14px 10px; border: 1px dashed var(--muted); border-radius: 9px; text-align: left; font-size: 12px; color: var(--muted)}
+.setup-trash:disabled {opacity: .7}
+.setup-trash small {display: block; font-size: 10px; line-height: 1.5; margin-top: 5px}
+.setup-trash.setup-target {background: var(--danger-bg); border-color: var(--danger); color: var(--danger)}
+.setup-reset {display: flex; flex-wrap: wrap; gap: 8px; margin-top: 15px}
+.setup-reset .outline-btn {font-size: 11px; padding: 8px}
+.setup-reset .text-btn {padding: 7px 0}
+.setup-options {display: flex; align-items: start; gap: 24px; margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--border)}
+.setup-options>label {display: grid; gap: 8px; font-size: 12px; min-width: 130px}
+.setup-options fieldset {border: 0; padding: 0; margin: 0; display: flex; gap: 12px; flex-wrap: wrap; min-width: 0}
+.setup-options legend {font-size: 12px; margin-bottom: 12px}
+.setup-options fieldset label {font-size: 11px; display: flex; align-items: center; gap: 5px; white-space: nowrap}
+.setup-options input {margin: 0; flex-shrink: 0}
+.setup-advanced {margin-top: 18px; color: var(--muted); font-size: 12px}
+.setup-advanced summary {cursor: pointer; padding: 4px 0}
+.setup-advanced label {display: flex; align-items: center; gap: 12px; margin-top: 12px}
+.setup-advanced input {width: 100px}
+.setup-advanced code {display: block; margin-top: 12px; overflow-wrap: anywhere; padding: 10px; border-radius: 7px; background: var(--input); line-height: 1.6}
+.setup-validation {margin-top: 20px; padding: 12px 14px; border: 1px solid var(--border); background: var(--accent-bg); border-radius: 8px; color: var(--text); font-size: 12px; display: flex; align-items: center; gap: 8px; line-height: 1.6}
+.setup-validation.invalid {background: var(--input); display: block; color: var(--muted)}
+.setup-validation.invalid>span {display: block; color: var(--text); font-weight: 600; margin-bottom: 3px}
+.setup-actions {display: flex; gap: 10px; flex-wrap: wrap; align-items: center; padding: 14px 0; margin-top: 8px; position: sticky; bottom: 0; background: var(--panel); border-top: 1px solid var(--border); z-index: 12}
+.modal .setup-actions .primary-btn {margin-top: 0}
+.setup-ghost {position: fixed; transform: translate(-50%,-50%); font-size: 62px; pointer-events: none; z-index: 120}
+.sr-only {position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0}
+.heading-actions {display: flex; align-items: center; gap: 8px}
+@media(max-width:650px) {
+  .custom-editor-layout {grid-template-columns: minmax(0,1fr); gap: 18px}
+  .setup-sidebar {display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 12px; padding: 0}
+  .setup-piece-set {margin-bottom: 0; min-width: 0}
+  .setup-palette-piece .piece {font-size: 32px}
+  .setup-trash,.setup-reset {grid-column: 1/-1}
+  .setup-reset {margin-top: 0}
+  .setup-options {flex-wrap: wrap; gap: 16px}
+  .setup-actions .primary-btn {flex: 1}
+}
+@media(max-width:520px) {
+  .page-heading {flex-wrap: wrap; gap: 16px}
+  .heading-actions {width: 100%}
+  .heading-actions .new-position {display: inline-flex; flex: 1}
+  .heading-actions .outline-btn {font-size: 12px}
+  .editor-modal {padding: 16px}
+  .setup-options fieldset {gap: 10px}
+}

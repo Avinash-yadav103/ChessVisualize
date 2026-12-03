@@ -5,6 +5,42 @@ import {attacks,level,squares,whiteScore,pvSan} from '../src/chess';
 import {parseInfo} from '../src/engine';
 import {puzzles} from '../src/puzzles';
 import {pins,validPosition} from '../src/position';
+import {availableCastling,boardFromFen,boardToFen,placeEditorPiece} from '../src/editor';
+
+test('custom board serializes pieces, empty ranks, turn, and metadata',()=>{
+ const board={e1:'wk',e8:'bk',d4:'wq',a7:'bp'};
+ const fen=boardToFen(board,'b','-','-');
+ assert.equal(fen,'4k3/p7/8/8/3Q4/8/8/4K3 b - - 0 1');
+ assert.equal(validPosition(fen),null);
+ assert.deepEqual(boardFromFen(fen),board);
+ assert.equal(boardToFen(boardFromFen(new Chess().fen()),'w','KQkq'),new Chess().fen());
+});
+
+test('editor palette copies pieces while board drags move, replace, or remove them',()=>{
+ const board={e1:'wk',e8:'bk',a1:'wr',a8:'br'};
+ const placed=placeEditorPiece(board,'wn','c3');
+ assert.equal(placed.c3,'wn');assert.equal(board.a1,'wr');
+ const moved=placeEditorPiece(placed,'wr','a8','a1');
+ assert.equal(moved.a1,undefined);assert.equal(moved.a8,'wr');assert.equal(placed.a8,'br');
+ assert.equal(placeEditorPiece(moved,'wr',null,'a8').a8,undefined);
+ assert.deepEqual(placeEditorPiece(moved,'wk','e1','e1'),moved);
+});
+
+test('editing clears castling rights when a required king or rook is removed',()=>{
+ const board=boardFromFen(new Chess().fen());
+ assert.equal(availableCastling(board,'KQkq'),'KQkq');
+ const moved=placeEditorPiece(board,'wr','h3','h1');
+ assert.equal(availableCastling(moved,'KQkq'),'Qkq');
+ assert.equal(availableCastling(placeEditorPiece(moved,'wk','e3','e1'),'Qkq'),'kq');
+});
+
+test('custom setups cannot start analysis without kings or with illegal pawn placement',()=>{
+ assert(validPosition(boardToFen({},'w')));
+ assert(validPosition(boardToFen({e1:'wk',e8:'bk',a8:'wp'},'w')));
+ assert(validPosition(boardToFen({e1:'wk',e2:'bk'},'w')));
+ const unfinished={e1:'wk',d1:'wk',a8:'wp'};
+ assert.deepEqual(boardFromFen(boardToFen(unfinished,'w')),unfinished);
+});
 test('pawn attacks empty diagonals, never its forward move',()=>{const g=new Chess();const m=attacks(g);assert(m.d3.w.some(a=>a.square==='e2'));assert(!m.e3.w.some(a=>a.square==='e2'));assert(g.moves({square:'e2'}).includes('e4'));});
 test('slider includes friendly blocker as defended, without attacking through it',()=>{const g=new Chess('4k3/8/8/8/8/8/P7/R3K3 w - - 0 1'),m=attacks(g);assert(m.a2.w.some(a=>a.square==='a1'));assert(!m.a3.w.some(a=>a.square==='a1'));});
 test('pinned knight geometrically attacks but has no legal moves',()=>{const g=new Chess('k3r3/8/8/8/8/8/4N3/4K3 w - - 0 1');assert(attacks(g).f4.w.some(a=>a.square==='e2'));assert.equal(g.moves({square:'e2'}).length,0);});

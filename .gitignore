@@ -3,3 +3,5 @@ dist/
 *.zip
 .local/
 .npm-cache/
+.vercel/
+.env*
