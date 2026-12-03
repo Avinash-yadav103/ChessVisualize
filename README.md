@@ -35,11 +35,26 @@ After signing in to Vercel, run `vercel deploy --prod` from this directory. The 
 - Five heatmap modes, exact attacker identities and counts, seven editable green/red levels, capped shading with uncapped counts, independent side ownership, board flipping, coordinates and last-move marks.
 - Dedicated square inspection, native hover tooltips, attacker arrows, legal captures and absolute-pin identification. Selected pieces show geometric influence separately from legal destinations.
 - Pressure dashboard: contested/control squares, attacked and undefended pieces, material, center control, king-neighborhood pressure, open/semi-open files, and explicitly qualified outpost candidates.
-- Real Stockfish 10, three candidate PVs, depth and node counts, White-perspective evaluation and mate scores, start/stop, best-move arrow, clickable variations and return to the main game.
+- Real Stockfish 10, one to five candidate PVs, depth and node counts, White-perspective evaluation and mate scores, start/stop, best-move arrow, clickable variations and return to the main game.
 - FEN/PGN imports, PGN download, mouse/touch drag-and-drop custom position editor, invalid diagram display with play and engine disabled, named local positions, notes, preferences, saved games, position URLs and PNG board export with legend.
-- Local two-player, engine play, optional 3/5/10 minute clocks with two-second increment, resignation, free analysis, undo/redo, keyboard history navigation.
+- Dedicated local/computer game setup, five genuine Stockfish skill/search presets, side selection, ten time-control presets plus custom minutes/increment, elapsed-time clocks, pause/resume, takebacks, resignation, draw agreement, results, rematch and automatic game archival.
+- Searchable game library with full replayable timelines, players/results/time controls, notes, favorites, collection tags, filters, sorting, PGN import and individual/bulk export. Existing saved positions restore their PGN history when available.
+- Fourteen curated opening reference lines with legal SAN and explanatory ideas. No corpus statistics or win rates are invented.
+- Configurable analysis depth, one to five engine lines, evaluation-bar and arrow visibility.
 - Sequential game review with cancellation, local FEN/depth cache, clickable evaluation graph, and transparent evaluation-loss labels. No invented accuracy percentage.
 - Seven validated board-vision exercises, hints, explanations and persistent progress. Device-aware light ivory and dark forest themes, three board palettes, two Unicode piece font styles, numeric accessibility markers, motion and sound preferences.
+
+## Platform milestone and roadmap
+
+The first platform milestone focuses on **play, analysis, and game management**. Open **Home** for shortcuts, **Play** for match setup, **Game library** for full games, and **Analysis board** for free analysis and the opening reference.
+
+Clocks begin after the first move (or immediately when the computer plays White), measure elapsed monotonic time, add increment once per move, and pause explicitly. Local play offers draw agreement. Completed games archive automatically. History navigation is disabled during live play; use the explicit takeback action, which pauses the game and keeps elapsed clock time. Sessions restore locally after reload with their recorded remaining time; this is a local practice clock, not a server-authoritative competitive clock.
+
+Use **Play this position** below the board to open setup with the current position selected. Bot presets are named local strength settings, with no claimed Elo calibration. Online matchmaking, accounts, ratings, tournaments, and social systems are future phases and are not simulated in this release.
+
+The cited research and phased plan are in [Chess platform feature roadmap](reports/Chess%20platform%20feature%20roadmap.md), with detailed primary-source notes in `research_notes/Chess platform feature roadmap/`. Research covers Chess.com's publicly documented features; it is not a claim to have reproduced every signed-in or subscription feature.
+
+`node scripts/browser-platform.cjs` checks configured games, genuine engine play, clocks/results, library/PGN, opening references, analysis controls, themes, persistence, and responsive layouts. Like the editor browser test, it accepts `BASE_URL` and `CHROME_PATH` and requires Playwright locally.
 
 ## Custom boards
 
@@ -54,6 +69,8 @@ Run `node scripts/browser-editor.cjs` with Playwright installed for editor inter
 ## Attack semantics
 
 `src/chess.ts` calculates geometric attacks independently of legal moves. Pawns attack diagonally even when empty; kings attack neighboring squares; knights jump; sliders stop at and include their first occupied square. That first square can contain a friendly defended piece. Pinned pieces count geometrically. No attack is counted through a blocker.
+
+Selecting a piece focuses the board heatmap on that piece by default when selected-piece influence is enabled. **Show whole board** restores the combined map; **Focus selected piece** isolates the selection again. Blue dots show legal non-capturing moves, blue rings show legal captures (including en passant), and outlined squares show geometric attacks or defense. The selection guide lists legal destinations and attacked/defended squares separately. A pawn never attacks or defends the squares directly ahead of it; those squares may be defended by other pieces in the whole-board view. Inspector and pressure statistics continue to describe the full position.
 
 Every square stores separate White and Black attacker arrays with piece types and source squares. A count of 0 has no overlay, 1–6 uses the matching palette entry, and 7+ uses entry seven while preserving the actual count. Contested squares use a split diagonal overlay with distinct numeric markers. Difference mode subtracts opponent counts from friendly counts; it is a simple control metric, never an engine score. Color ownership follows My side and does not change when flipped.
 
@@ -88,7 +105,7 @@ Completed searches use the same requested depth, thread count and MultiPV settin
 
 ## Known limitations
 
-- The bundled engine is Stockfish **10**, not the latest release, and uses asm.js rather than WebAssembly. This self-contained build was obtainable despite session network restrictions. It provides real local analysis; search quality and speed are below modern Stockfish. Strength is controlled by search depth, with one CPU thread and three PVs.
+- The bundled engine is Stockfish **10**, not the latest release, and uses asm.js rather than WebAssembly. This self-contained build was obtainable despite session network restrictions. It provides real local analysis; search quality and speed are below modern Stockfish. Computer presets use UCI Skill Level, search depth, and thinking-time bounds. Analysis uses one CPU thread and one to five PVs; full-game review keeps three PVs. The engine?s returned bestmove is used for computer play, including reduced-skill choices.
 - Touch uses tapping; HTML drag-and-drop is for mouse/desktop. Piece moves update instantly; reduced motion disables interface effects. There is no animated piece travel.
 - Unicode piece designs depend on available system fonts. Both font-style options use the same Unicode artwork.
 - Training is a curated seven-exercise starter set, not a full adaptive curriculum. There is no engine-graded candidate-comparison exercise yet.

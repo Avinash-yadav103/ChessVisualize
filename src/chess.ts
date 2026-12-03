@@ -1,6 +1,9 @@
 import { Chess, type Square, type Color, type PieceSymbol } from 'chess.js';
 export type Attacker={square:Square;type:PieceSymbol;color:Color};
 export type AttackMap=Record<Square,{w:Attacker[];b:Attacker[]}>;
+export function focusAttacks(map:AttackMap,from:Square):AttackMap {
+ return Object.fromEntries(Object.entries(map).map(([square,sides])=>[square,{w:sides.w.filter(attacker=>attacker.square===from),b:sides.b.filter(attacker=>attacker.square===from)}])) as AttackMap;
+}
 export const squares=Array.from({length:64},(_,i)=>('abcdefgh'[i%8]+(8-Math.floor(i/8))) as Square);
 export function attacks(game:Chess):AttackMap {
  const map=Object.fromEntries(squares.map(s=>[s,{w:[],b:[]}])) as unknown as AttackMap;
