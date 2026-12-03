@@ -1,0 +1,87 @@
+# ChessPressure
+
+A responsive, local-first React and TypeScript chess workspace. All project files live directly in this repository root. No accounts, API keys, database, or server engine required.
+
+## Run
+
+Requires Node.js 22 or later.
+
+```sh
+npm install
+npm run dev
+```
+
+Open the URL printed by Vite, normally http://localhost:5173.
+
+```sh
+npm test
+npm run build
+npm run preview
+```
+
+Deploy the complete `dist/` directory on a static host. Serve `.js` as JavaScript. The engine is a same-origin classic Web Worker at `/engine/stockfish.js`; include `public/engine` in every build. No cross-origin isolation or SharedArrayBuffer headers are necessary. Root hosting is assumed; subpath hosting requires updating asset and worker URLs. Google Fonts are optional; system fonts work if unavailable.
+
+## Working features
+
+- Legal click and desktop drag moves, SAN entry, castling, en passant, promotion choice, check and game-ending status. chess.js handles legality and repetition history.
+- Five heatmap modes, exact attacker identities and counts, seven editable green/red levels, capped shading with uncapped counts, independent side ownership, board flipping, coordinates and last-move marks.
+- Dedicated square inspection, native hover tooltips, attacker arrows, legal captures and absolute-pin identification. Selected pieces show geometric influence separately from legal destinations.
+- Pressure dashboard: contested/control squares, attacked and undefended pieces, material, center control, king-neighborhood pressure, open/semi-open files, and explicitly qualified outpost candidates.
+- Real Stockfish 10, three candidate PVs, depth and node counts, White-perspective evaluation and mate scores, start/stop, best-move arrow, clickable variations and return to the main game.
+- FEN/PGN imports, PGN download, validated position editor, invalid diagram display with play and engine disabled, named local positions, notes, preferences, saved games, position URLs and PNG board export with legend.
+- Local two-player, engine play, optional 3/5/10 minute clocks with two-second increment, resignation, free analysis, undo/redo, keyboard history navigation.
+- Sequential game review with cancellation, local FEN/depth cache, clickable evaluation graph, and transparent evaluation-loss labels. No invented accuracy percentage.
+- Seven validated board-vision exercises, hints, explanations and persistent progress. Light/dark themes, three board palettes, two Unicode piece font styles, numeric accessibility markers, motion and sound preferences.
+
+## Attack semantics
+
+`src/chess.ts` calculates geometric attacks independently of legal moves. Pawns attack diagonally even when empty; kings attack neighboring squares; knights jump; sliders stop at and include their first occupied square. That first square can contain a friendly defended piece. Pinned pieces count geometrically. No attack is counted through a blocker.
+
+Every square stores separate White and Black attacker arrays with piece types and source squares. A count of 0 has no overlay, 1–6 uses the matching palette entry, and 7+ uses entry seven while preserving the actual count. Contested squares use a split diagonal overlay with distinct numeric markers. Difference mode subtracts opponent counts from friendly counts; it is a simple control metric, never an engine score. Color ownership follows My side and does not change when flipped.
+
+The rules library separately enforces king safety. An undefended piece is not automatically lost. Outpost candidates are advanced squares supported by a pawn and not currently attacked by an enemy pawn; future pawn moves may invalidate them. King-area counts sum attacks across the king's neighboring squares, not distinct attacking pieces.
+
+## Architecture
+
+- `src/vendor/chess.ts`: unmodified official chess.js v1.0.0 source, BSD-2-Clause. Vendored to keep the application buildable when package networking is unavailable.
+- `src/chess.ts`: direct attack map, shade levels, SAN/PV conversion and evaluation perspective.
+- `src/position.ts`: authoritative game replay, FEN validation, pin/outpost calculations.
+- `src/engine.ts`: debounced Worker lifecycle, UCI parsing, MultiPV, position-tagged results. Each position cancels the previous worker; late messages are ignored. Results are also tagged by FEN before presentation.
+- `src/puzzles.ts`: validated training data.
+- `src/persistence.ts`: guarded local browser storage.
+- `src/App.tsx`: synchronized game timeline, interaction, editor, review, preferences and presentation. `GameData` (start FEN, SAN history, cursor) is authoritative; the displayed Chess instance is derived by replay. Variations preserve the main timeline and can be returned from.
+- `public/engine/stockfish.js`: genuine Stockfish.js 10 single-thread asm.js engine from the official v10.0.2 source tree. This is executable engine code, never simulated evaluations.
+
+Engine scores are converted from side-to-move to White perspective. Suggestions explain checks, captures, development from the home rank, changed control and newly added defenders using actual before/after boards. Engine PVs are replayed through the rules library to display legal SAN.
+
+## Validation
+
+`npm test` runs Node's test runner after bundling TypeScript with Vite's esbuild dependency. It checks pawn attacks versus moves, blockers, defense, pinned influence, king safety, castling, en passant, underpromotion, contested squares, counts above seven, orientation, undo/replay, FEN/PGN, evaluation orientation, all puzzle FENs, forks, skewers and pins.
+
+`node scripts/engine-smoke.cjs` executes the real bundled engine in a Worker-like context and requires an evaluated UCI search and best move.
+
+Browser QA lives in `scripts/browser-check.cjs` and `scripts/browser-extended.cjs`; these require Playwright and a Chrome executable. In this environment Playwright was recovered from the local package cache. For another host, install Playwright as a development tool and adjust the executable path. The tests cover desktop/mobile overflow, SAN, undo, inspection, real engine results, editing/imports, saved positions, board flipping, dragging, tapping, promotion and navigation.
+
+`scripts/offline-install.cjs` is a Windows-specific development recovery tool for this session's read-only npm cache. Normal users should run `npm install`. It is not part of production.
+
+## Review criteria
+
+Completed searches use the same requested depth, thread count and MultiPV setting. The review cache key is FEN + depth. Evaluation loss compares consecutive White-perspective scores with the mover's color: 100–199 centipawns is a mistake and 200+ a major mistake. Mate transitions are excluded from these heuristic labels. Depth equality does not mean exhaustive tactical certainty. Graph data is only shown after actual search results exist.
+
+## Known limitations
+
+- The bundled engine is Stockfish **10**, not the latest release, and uses asm.js rather than WebAssembly. This self-contained build was obtainable despite session network restrictions. It provides real local analysis; search quality and speed are below modern Stockfish. Strength is controlled by search depth, with one CPU thread and three PVs.
+- Touch uses tapping; HTML drag-and-drop is for mouse/desktop. Piece moves update instantly; reduced motion disables interface effects. There is no animated piece travel.
+- Unicode piece designs depend on available system fonts. Both font-style options use the same Unicode artwork.
+- Training is a curated seven-exercise starter set, not a full adaptive curriculum. There is no engine-graded candidate-comparison exercise yet.
+- Review uses consecutive search scores, not a sophisticated move-classification or missed-opportunity system. Explanations do not invent threats or calculate an after-move evaluation delta. No exchange-evaluation-based tactical verdicts are made.
+- Variations use a returnable branch rather than a full editable PGN variation tree. PGN export is the displayed main sequence; imported nested annotations/variations are not retained.
+- Notes are an autosaved workspace scratchpad, and named saved positions include a note snapshot. Notes are not independently indexed by FEN. Local storage is browser/device-specific and can be cleared; export PGN for backups.
+- Position validation covers syntax, kings/checks, pawns, counts, castling metadata and en passant consistency, not proof of full historical reachability.
+- Diagram mode supports invalid king/piece arrangements, but ordinary game/review functions should be used with validated positions. Invalid diagrams are not persisted as playable games.
+- PNG export always includes a palette legend. It does not include inspector/engine arrows.
+- No online multiplayer, account synchronization, or cloud analysis.
+
+## Licensing
+
+This application is distributed under GPL-3.0-only; see `LICENSE` and `THIRD_PARTY_NOTICES.md`. The bundled engine's corresponding source is https://github.com/nmrugg/stockfish.js/tree/v10.0.2 (including `src/stockfish.asm.js` and its build scripts). The complete source tree can be obtained at https://github.com/nmrugg/stockfish.js/archive/refs/tags/v10.0.2.tar.gz. Retain the engine license and corresponding-source references when redistributing. chess.js retains its original copyright/license header.
